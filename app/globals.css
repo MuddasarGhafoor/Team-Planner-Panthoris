@@ -26,6 +26,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -54,6 +55,8 @@
   /* Board columns: a hair darker than the page */
   --column: oklch(0.966 0.005 255);
   --primary: oklch(0.47 0.15 271);
+  /* Primary buttons get a deeper shade on hover (not a washed-out one) */
+  --primary-hover: oklch(0.41 0.15 271);
   --primary-foreground: oklch(0.985 0.004 260);
   --secondary: oklch(0.958 0.006 255);
   --secondary-foreground: oklch(0.23 0.02 262);
@@ -85,6 +88,7 @@
   --popover-foreground: oklch(0.945 0.006 255);
   --column: oklch(0.192 0.012 262);
   --primary: oklch(0.73 0.12 273);
+  --primary-hover: oklch(0.79 0.1 273);
   --primary-foreground: oklch(0.2 0.04 272);
   --secondary: oklch(0.255 0.013 262);
   --secondary-foreground: oklch(0.945 0.006 255);

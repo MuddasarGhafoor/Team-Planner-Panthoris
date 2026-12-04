@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowDownUp, Columns3, ListFilter, Rows3, RefreshCw, Search, X } from "lucide-react";
+import { SEGMENT_ITEM } from "@/components/planner/workspace-controls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -9,6 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import type { View } from "@/lib/preferences";
 import { SORT_LABELS, type SortKey, type StatusFilter } from "@/lib/tasks";
 import { STATUS_LABELS, STATUSES } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 const FILTER_ITEMS = [
   { value: "all", label: "All statuses" },
@@ -16,7 +18,12 @@ const FILTER_ITEMS = [
 ];
 const SORT_ITEMS = (Object.keys(SORT_LABELS) as SortKey[]).map((key) => ({ value: key, label: SORT_LABELS[key] }));
 
-/** Search, status filter (list view), sort, reload and the board/list switch. */
+const VIEWS: { value: View; label: string; icon: typeof Columns3 }[] = [
+  { value: "board", label: "Board view", icon: Columns3 },
+  { value: "list", label: "List view", icon: Rows3 },
+];
+
+/** Board/list switch, search, status filter (list view), sort and reload. */
 export function TaskToolbar({
   query,
   onQueryChange,
@@ -41,10 +48,32 @@ export function TaskToolbar({
   reloadDisabled: boolean;
 }) {
   return (
-    // Phones and small tablets: search + reload + view on the first row, filter + sort below.
-    // From `md`: everything on one row.
+    // Phones: view switch + search + reload on the first row, filter + sort below.
+    // From `md`: one row, with the dropdowns and reload on the right.
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative order-1 min-w-0 flex-1 md:w-60 md:flex-none lg:w-72">
+      <ToggleGroup
+        aria-label="View"
+        spacing={1}
+        value={[view]}
+        onValueChange={(next) => {
+          const value = next[0];
+          if (value === "board" || value === "list") onViewChange(value);
+        }}
+        className="order-1 h-9 rounded-lg border bg-muted p-0.5 dark:bg-background"
+      >
+        {VIEWS.map(({ value, label, icon: Icon }) => (
+          <Tooltip key={value}>
+            <TooltipTrigger
+              render={<ToggleGroupItem value={value} aria-label={label} className={cn("size-7 px-0", SEGMENT_ITEM)} />}
+            >
+              <Icon />
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        ))}
+      </ToggleGroup>
+
+      <div className="relative order-2 min-w-0 flex-1 md:w-64 md:flex-none lg:w-72">
         <Search
           aria-hidden
           className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -74,7 +103,7 @@ export function TaskToolbar({
         )}
       </div>
 
-      <div className="order-3 flex w-full items-center gap-2 md:order-2 md:ml-auto md:w-auto">
+      <div className="order-4 flex w-full items-center gap-2 md:order-3 md:ml-auto md:w-auto">
         {view === "list" && (
           <Select
             value={statusFilter}
@@ -83,7 +112,7 @@ export function TaskToolbar({
               if (next) onStatusFilterChange(next as StatusFilter);
             }}
           >
-            <SelectTrigger aria-label="Filter by status" className="h-9! min-w-0 flex-1 bg-card md:w-38 md:flex-none">
+            <SelectTrigger aria-label="Filter by status" className="h-9! min-w-0 flex-1 bg-card md:w-40 md:flex-none">
               <ListFilter className="text-muted-foreground" />
               <SelectValue />
             </SelectTrigger>
@@ -104,7 +133,7 @@ export function TaskToolbar({
             if (next) onSortChange(next as SortKey);
           }}
         >
-          <SelectTrigger aria-label="Sort tasks" className="h-9! min-w-0 flex-1 bg-card md:w-40 md:flex-none">
+          <SelectTrigger aria-label="Sort tasks" className="h-9! min-w-0 flex-1 bg-card md:w-42 md:flex-none">
             <ArrowDownUp className="text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
@@ -118,55 +147,23 @@ export function TaskToolbar({
         </Select>
       </div>
 
-      <div className="order-2 flex items-center gap-2 md:order-3">
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="outline"
-                size="icon-lg"
-                aria-label="Reload tasks"
-                disabled={reloadDisabled}
-                onClick={onReload}
-                className="bg-card"
-              />
-            }
-          >
-            <RefreshCw />
-          </TooltipTrigger>
-          <TooltipContent>Reload from the API</TooltipContent>
-        </Tooltip>
-
-        <ToggleGroup
-          aria-label="View"
-          spacing={1}
-          value={[view]}
-          onValueChange={(next) => {
-            const value = next[0];
-            if (value === "board" || value === "list") onViewChange(value);
-          }}
-          className="rounded-lg border bg-muted p-0.5"
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon-lg"
+              aria-label="Reload tasks"
+              disabled={reloadDisabled}
+              onClick={onReload}
+              className="order-3 bg-card md:order-4"
+            />
+          }
         >
-          <ToggleGroupItem
-            value="board"
-            aria-label="Board view"
-            title="Board view"
-            className="h-7 px-2 text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
-          >
-            <Columns3 />
-            <span className="hidden lg:inline">Board</span>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            value="list"
-            aria-label="List view"
-            title="List view"
-            className="h-7 px-2 text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
-          >
-            <Rows3 />
-            <span className="hidden lg:inline">List</span>
-          </ToggleGroupItem>
-        </ToggleGroup>
-      </div>
+          <RefreshCw />
+        </TooltipTrigger>
+        <TooltipContent>Reload from the API</TooltipContent>
+      </Tooltip>
     </div>
   );
 }

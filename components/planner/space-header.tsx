@@ -20,11 +20,17 @@ export function SpaceHeader({
   onCreate: () => void;
 }) {
   const Icon = space === "team" ? Users : User;
-  const button = (
-    <Button size="lg" onClick={onCreate} disabled={!canCreate || !ready} className="px-3.5">
-      <Plus />
+  const buttonProps = {
+    onClick: onCreate,
+    disabled: !canCreate || !ready,
+    "aria-keyshortcuts": "N",
+    className: "h-9 gap-1.5 px-4 shadow-sm",
+  };
+  const content = (
+    <>
+      <Plus strokeWidth={2.25} />
       New task
-    </Button>
+    </>
   );
 
   return (
@@ -38,12 +44,18 @@ export function SpaceHeader({
         <p className="mt-1 text-sm text-muted-foreground">{SPACES[space].description}</p>
       </div>
       {canCreate ? (
-        button
+        <Tooltip>
+          <TooltipTrigger render={<Button {...buttonProps} />}>{content}</TooltipTrigger>
+          <TooltipContent className="gap-2">
+            Add a task
+            <kbd className="rounded border border-background/25 px-1 font-mono text-[10px] leading-4">N</kbd>
+          </TooltipContent>
+        </Tooltip>
       ) : (
         // Disabled buttons don't get pointer events, so the tooltip sits on a wrapper.
         <Tooltip>
           <TooltipTrigger render={<span tabIndex={0} className="self-start rounded-lg sm:self-auto" />}>
-            {button}
+            <Button {...buttonProps}>{content}</Button>
           </TooltipTrigger>
           <TooltipContent>Guests can only view tasks</TooltipContent>
         </Tooltip>

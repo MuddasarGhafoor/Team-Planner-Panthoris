@@ -33,6 +33,14 @@ export function formatDateKeyLong(key: string) {
   return format(fromDateKey(key), "EEEE, MMMM d, yyyy");
 }
 
+/** "Added today", "Added yesterday" or "Added Dec 2" from a task's createdAt timestamp. */
+export function formatAdded(iso: string, today: string | null) {
+  const day = toDateKey(new Date(iso));
+  if (today && day === today) return "Added today";
+  if (today && day === shiftDateKey(today, -1)) return "Added yesterday";
+  return `Added ${formatDateKey(day, today ?? undefined)}`;
+}
+
 export type DueTone = "overdue" | "today" | "soon" | "later" | "done";
 
 export interface DueInfo {

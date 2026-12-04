@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { MotionConfig } from "motion/react";
-import { toast } from "sonner";
 import { Container } from "@/components/container";
+import { notify } from "@/components/notify";
 import { DeleteTaskDialog } from "@/components/planner/delete-task-dialog";
 import { MobileWorkspaceControls, SiteFooter, SiteHeader } from "@/components/planner/site-chrome";
 import { PermissionNotice, SpaceHeader } from "@/components/planner/space-header";
@@ -62,15 +62,28 @@ export function Planner() {
     taskStore.ensureLoaded(space);
   }, [space]);
 
+  // Press "N" anywhere (outside text fields and dialogs) to add a task.
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== "n" || event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='alertdialog']")) {
+      return;
+    }
+    if (formOpen || deleteOpen || upgradeOpen) return;
+    event.preventDefault();
+    openCreate();
+  });
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => onShortcut(event);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
+
   const visibleTasks = useMemo(
     () => sortTasks(filterTasks(tasks, query, activeFilter), prefs.sort),
     [tasks, query, activeFilter, prefs.sort],
   );
   const summary = useMemo(() => (ready ? summarize(tasks, today) : null), [ready, tasks, today]);
-  const counts: Partial<Record<SpaceId, number>> = {};
-  for (const id of ["personal", "team"] as const) {
-    if (store[id].status === "ready") counts[id] = store[id].tasks.length;
-  }
 
   function openCreate(status: Status = "todo") {
     if (!permissions.canCreate || !ready) return;
@@ -110,7 +123,7 @@ export function Planner() {
         throw error;
       }
       setFormOpen(false);
-      toast.success("Task added", { description: input.title });
+      notify.success("Task added", { description: input.title });
       return;
     }
 
@@ -121,7 +134,7 @@ export function Planner() {
     if (input.status !== task.status) patch.status = input.status;
     if (Object.keys(patch).length > 0) {
       await taskStore.update(space, role, task.id, patch);
-      toast.success("Changes saved");
+      notify.success("Changes saved", { description: input.title });
     }
     setFormOpen(false);
   }
@@ -129,20 +142,19 @@ export function Planner() {
   async function confirmDelete(task: Task) {
     await taskStore.remove(space, currentRole(space), task.id);
     setDeleteOpen(false);
-    toast.success("Task deleted", { description: task.title });
+    notify.success("Task deleted", { description: task.title });
   }
 
   async function addSamples() {
     setAddingSamples(true);
     try {
       const created = await taskStore.createMany(space, currentRole(space), sampleTasks(space, todayKey()));
-      toast.success(`Added ${created.length} sample tasks`, {
+      notify.success(`Added ${created.length} sample tasks`, {
         description: `Add one more to reach the free limit of ${TASK_LIMIT}.`,
       });
     } catch (error) {
-      toast.error("Couldn't add sample tasks", {
+      notify.error("Couldn't add sample tasks", {
         id: "add-samples",
-        duration: 10_000,
         description: errorMessage(error),
         action: isRetryable(error) ? { label: "Retry", onClick: () => void addSamples() } : undefined,
       });
@@ -166,7 +178,6 @@ export function Planner() {
     onSpaceChange: (next: SpaceId) => setPreferences({ space: next }),
     role: prefs.teamRole,
     onRoleChange: (next: typeof prefs.teamRole) => setPreferences({ teamRole: next }),
-    counts,
   };
 
   function renderTasks() {
@@ -196,7 +207,11 @@ export function Planner() {
       );
     }
     const shared = { tasks: visibleTasks, today, permissions, handlers, pending: current.pending };
-    return view === "board" ? <TaskBoard {...shared} onAdd={openCreate} /> : <TaskList {...shared} />;
+    return view === "board" ? (
+      <TaskBoard {...shared} onAdd={openCreate} />
+    ) : (
+      <TaskList {...shared} totalCount={tasks.length} />
+    );
   }
 
   return (

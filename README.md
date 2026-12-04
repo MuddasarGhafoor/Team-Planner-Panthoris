@@ -9,7 +9,8 @@ A small task planner with a **Personal** and a **Team** space, built as a fronte
 
 **Tasks**
 - Add, edit, complete and delete tasks. Each task has a title, a due date and a status (To do, Doing, Done).
-- Board view (three status columns, drag a card to change its status) and list view (status dropdown on each row). Phones open the list by default; the choice is remembered.
+- Board view (three status columns) and list view (status dropdown on each row). Phones open the list by default; the choice is remembered.
+- Press `N` to add a task from anywhere on the page.
 - Search by title, filter by status (list view) and sort by due date, newest or title.
 - Due-date badges: overdue, due today, soon and later. Summary tiles show plan usage, doing, done and overdue.
 
@@ -26,7 +27,7 @@ A small task planner with a **Personal** and a **Team** space, built as a fronte
 **Fake API**
 - Every request waits about 1 second and fails 20% of the time.
 - Loading skeletons, an error state with a Retry button, and an empty state (with "Add sample tasks" for quick testing).
-- Status changes are optimistic: the card moves at once and moves back with a "Retry" toast if the request fails. Add, edit and delete wait for the API and show errors inside their dialog with "Try again".
+- Status changes are optimistic: the task moves at once and moves back with a "Retry" notification if the request fails. Add, edit and delete wait for the API and show errors inside their dialog with "Try again".
 
 **Saved**
 - Tasks and preferences (space, role, view, sort, theme) are kept in `localStorage`, so they stay after a refresh. "Reset demo data" in the footer clears them.
@@ -38,7 +39,7 @@ A small task planner with a **Personal** and a **Team** space, built as a fronte
 
 - [Next.js 16](https://nextjs.org) (App Router, Turbopack), React 19, TypeScript
 - [Tailwind CSS v4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, [lucide](https://lucide.dev) icons
-- [dnd-kit](https://dndkit.com) for drag and drop, [Motion](https://motion.dev) for small animations, [sonner](https://sonner.emilkowal.ski) for toasts, date-fns and react-day-picker for dates
+- [Motion](https://motion.dev) for small animations, [sonner](https://sonner.emilkowal.ski) for toasts, date-fns and react-day-picker for dates
 - pnpm
 
 ## Getting started

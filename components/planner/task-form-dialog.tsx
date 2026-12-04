@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, RotateCw, TriangleAlert } from "lucide-react";
+import { Loader2, Pencil, Plus, RotateCw, TriangleAlert } from "lucide-react";
 import { DatePicker } from "@/components/planner/date-picker";
 import { StatusDot } from "@/components/planner/badges";
+import { SEGMENT_ITEM } from "@/components/planner/workspace-controls";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { errorMessage, isRetryable } from "@/lib/fake-api";
 import { STATUS_LABELS, STATUSES, TITLE_MAX_LENGTH, type Status, type Task, type TaskInput } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export interface TaskFormConfig {
   mode: "create" | "edit";
@@ -58,7 +60,14 @@ export function TaskFormDialog({
         if (!saving) onOpenChange(next);
       }}
     >
-      <DialogContent className="sm:max-w-md" showCloseButton={!saving}>
+      <DialogContent
+        className={cn(
+          "max-h-[calc(100dvh-2rem)] overflow-y-auto transition-[scale] duration-200 sm:max-w-md",
+          // While the date picker box is open on top: shrink and dim this dialog so the two stay distinct.
+          "data-nested-dialog-open:scale-[0.96] data-nested-dialog-open:after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-black/45",
+        )}
+        showCloseButton={!saving}
+      >
         <TaskForm
           key={config.key}
           config={config}
@@ -122,16 +131,22 @@ function TaskForm({
         event.preventDefault();
         void save();
       }}
-      className="grid gap-5"
+      className="grid"
     >
-      <DialogHeader>
-        <DialogTitle>{isEdit ? "Edit task" : "New task"}</DialogTitle>
-        <DialogDescription>
-          {isEdit ? `Update this task in ${spaceLabel}.` : `Add a task to ${spaceLabel}.`}
-        </DialogDescription>
+      <DialogHeader className="-mx-4 -mt-4 flex-row items-center gap-3 border-b px-4 py-4 pr-12">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+          {isEdit ? <Pencil className="size-4" /> : <Plus className="size-4" />}
+        </span>
+        <div className="grid gap-0.5">
+          <DialogTitle>{isEdit ? "Edit task" : "New task"}</DialogTitle>
+          <DialogDescription>
+            {isEdit ? `Update this task in ${spaceLabel}.` : `Add a task to ${spaceLabel}.`}
+          </DialogDescription>
+        </div>
       </DialogHeader>
 
-      <div className="grid gap-2">
+      {/* Section 1: what */}
+      <div className="grid gap-2 py-5">
         <div className="flex items-baseline justify-between">
           <Label htmlFor="task-title">Title</Label>
           <span className="text-xs tabular-nums text-muted-foreground">
@@ -161,65 +176,65 @@ function TaskForm({
         )}
       </div>
 
-      <div className="grid gap-2">
-        <Label htmlFor="task-due">Due date</Label>
-        <DatePicker
-          id="task-due"
-          value={dueDate}
-          invalid={!!fieldErrors.dueDate}
-          describedBy={fieldErrors.dueDate ? "task-due-error" : undefined}
-          onChange={(next) => {
-            setDueDate(next);
-            if (fieldErrors.dueDate) setFieldErrors((e) => ({ ...e, dueDate: undefined }));
-          }}
-        />
-        {fieldErrors.dueDate && (
-          <p id="task-due-error" className="text-xs text-destructive">
-            {fieldErrors.dueDate}
-          </p>
+      {/* Section 2: when and where it stands */}
+      <div className="-mx-4 grid gap-5 border-t px-4 py-5">
+        <div className="grid gap-2">
+          <Label htmlFor="task-due">Due date</Label>
+          <DatePicker
+            id="task-due"
+            value={dueDate}
+            disabled={saving}
+            invalid={!!fieldErrors.dueDate}
+            describedBy={fieldErrors.dueDate ? "task-due-error" : undefined}
+            onChange={(next) => {
+              setDueDate(next);
+              if (fieldErrors.dueDate) setFieldErrors((e) => ({ ...e, dueDate: undefined }));
+            }}
+          />
+          {fieldErrors.dueDate && (
+            <p id="task-due-error" className="text-xs text-destructive">
+              {fieldErrors.dueDate}
+            </p>
+          )}
+        </div>
+
+        <div className="grid gap-2">
+          <Label id="task-status-label">Status</Label>
+          <ToggleGroup
+            aria-labelledby="task-status-label"
+            spacing={1}
+            value={[status]}
+            disabled={saving}
+            onValueChange={(next) => {
+              const value = next[0];
+              if (value) setStatus(value as Status);
+            }}
+            className="w-full rounded-lg border bg-muted p-1 dark:bg-background"
+          >
+            {STATUSES.map((option) => (
+              <ToggleGroupItem key={option} value={option} className={cn("h-8 flex-1 gap-2", SEGMENT_ITEM)}>
+                <StatusDot status={option} />
+                {STATUS_LABELS[option]}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </div>
+
+        {requestError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
+          >
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
+            <div>
+              <p className="font-medium text-destructive">
+                {isEdit ? "Couldn't save your changes" : "Couldn't add the task"}
+              </p>
+              <p className="text-muted-foreground">{requestError.message}</p>
+            </div>
+          </div>
         )}
       </div>
-
-      <div className="grid gap-2">
-        <Label id="task-status-label">Status</Label>
-        <ToggleGroup
-          aria-labelledby="task-status-label"
-          spacing={1}
-          value={[status]}
-          disabled={saving}
-          onValueChange={(next) => {
-            const value = next[0];
-            if (value) setStatus(value as Status);
-          }}
-          className="w-full rounded-lg border bg-muted p-0.5"
-        >
-          {STATUSES.map((option) => (
-            <ToggleGroupItem
-              key={option}
-              value={option}
-              className="h-8 flex-1 gap-2 text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-sm"
-            >
-              <StatusDot status={option} />
-              {STATUS_LABELS[option]}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
-      </div>
-
-      {requestError && (
-        <div
-          role="alert"
-          className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
-          <div>
-            <p className="font-medium text-destructive">
-              {isEdit ? "Couldn't save your changes" : "Couldn't add the task"}
-            </p>
-            <p className="text-muted-foreground">{requestError.message}</p>
-          </div>
-        </div>
-      )}
 
       <DialogFooter>
         <Button type="button" variant="outline" disabled={saving} onClick={onCancel}>

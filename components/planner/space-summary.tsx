@@ -23,18 +23,13 @@ export function SpaceSummary({
 
   return (
     <dl className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-      <Tile icon={ListTodo} label="Tasks used" loading={loading}>
+      <Tile icon={ListTodo} iconClassName="text-muted-foreground" label="Tasks used" loading={loading}>
         {s && (
           <>
             <Value>
               {s.total}
               <span className="text-base font-normal text-muted-foreground">/{TASK_LIMIT}</span>
             </Value>
-            <Progress
-              value={(s.total / TASK_LIMIT) * 100}
-              aria-label={`${s.total} of ${TASK_LIMIT} tasks used`}
-              className="mt-2.5 **:data-[slot=progress-indicator]:bg-primary"
-            />
             <Hint>
               {left > 0 ? (
                 `${left} left on the free plan`
@@ -48,10 +43,15 @@ export function SpaceSummary({
                 </button>
               )}
             </Hint>
+            <Progress
+              value={(s.total / TASK_LIMIT) * 100}
+              aria-label={`${s.total} of ${TASK_LIMIT} tasks used`}
+              className="mt-3 **:data-[slot=progress-track]:h-1.5"
+            />
           </>
         )}
       </Tile>
-      <Tile icon={CircleDashed} label="Doing" loading={loading}>
+      <Tile icon={CircleDashed} iconClassName="text-primary" label="Doing" loading={loading}>
         {s && (
           <>
             <Value>{s.doing}</Value>
@@ -59,7 +59,7 @@ export function SpaceSummary({
           </>
         )}
       </Tile>
-      <Tile icon={CircleCheck} label="Done" loading={loading}>
+      <Tile icon={CircleCheck} iconClassName="text-success" label="Done" loading={loading}>
         {s && (
           <>
             <Value>{s.done}</Value>
@@ -67,7 +67,7 @@ export function SpaceSummary({
           </>
         )}
       </Tile>
-      <Tile icon={CircleAlert} label="Overdue" loading={loading} alert={!!s && s.overdue > 0}>
+      <Tile icon={CircleAlert} iconClassName="text-destructive" label="Overdue" loading={loading}>
         {s && (
           <>
             <Value className={cn(s.overdue > 0 && "text-destructive")}>{s.overdue}</Value>
@@ -81,28 +81,28 @@ export function SpaceSummary({
 
 function Tile({
   icon: Icon,
+  iconClassName,
   label,
   loading,
-  alert,
   children,
 }: {
   icon: typeof ListTodo;
+  iconClassName: string;
   label: string;
   loading: boolean;
-  alert?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-3 sm:p-4">
-      <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground sm:text-sm">
-        <Icon className={cn("size-3.5 sm:size-4", alert && "text-destructive")} />
+    <div className="flex flex-col rounded-xl border bg-card">
+      <dt className="flex items-center gap-2 border-b px-3 py-2.5 text-xs font-medium text-muted-foreground sm:px-4 sm:text-sm">
+        <Icon className={cn("size-3.5 sm:size-4", iconClassName)} />
         {label}
       </dt>
-      <dd className="mt-1.5">
+      <dd className="flex-1 px-3 py-3 sm:px-4 sm:py-3.5">
         {loading ? (
           <>
             <Skeleton className="h-7 w-12" />
-            <Skeleton className="mt-2.5 h-3 w-24" />
+            <Skeleton className="mt-2 h-3.5 w-24" />
           </>
         ) : (
           children ?? <Value className="text-muted-foreground">&ndash;</Value>
@@ -117,5 +117,5 @@ function Value({ className, children }: { className?: string; children: React.Re
 }
 
 function Hint({ children }: { children: React.ReactNode }) {
-  return <p className="mt-1.5 truncate text-xs text-muted-foreground">{children}</p>;
+  return <p className="mt-1 truncate text-xs text-muted-foreground">{children}</p>;
 }

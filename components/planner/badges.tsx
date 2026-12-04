@@ -78,7 +78,7 @@ export function StatusSelect({
         if (next && next !== value) onChange(next as Status);
       }}
     >
-      <SelectTrigger size="sm" aria-label={label} className={cn("w-26", className)}>
+      <SelectTrigger size="sm" aria-label={label} className={cn("w-26 bg-card", className)}>
         <SelectValue>
           {(current: Status) => (
             <>

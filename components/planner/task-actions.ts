@@ -5,7 +5,7 @@
  * "Retry" clicked later always uses the role that's selected now.
  */
 
-import { toast } from "sonner";
+import { notify } from "@/components/notify";
 import { errorMessage, isRetryable } from "@/lib/fake-api";
 import { effectiveRole } from "@/lib/permissions";
 import { getPreferences } from "@/lib/preferences";
@@ -22,10 +22,8 @@ export async function moveTask(space: SpaceId, taskId: string, title: string, st
     await taskStore.updateOptimistic(space, currentRole(space), taskId, { status });
   } catch (error) {
     const retryable = isRetryable(error);
-    toast.error(`Couldn't move "${title}" to ${STATUS_LABELS[status]}`, {
+    notify.error(`Couldn't move "${title}" to ${STATUS_LABELS[status]}`, {
       id: `move-${taskId}`,
-      // Long enough to read and press "Retry".
-      duration: 10_000,
       description: retryable ? `${errorMessage(error)} The change was undone.` : errorMessage(error),
       action: retryable
         ? { label: "Retry", onClick: () => void moveTask(space, taskId, title, status) }
