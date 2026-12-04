@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Team Planner
 
-## Getting Started
+A small task planner with a **Personal** and a **Team** space, built as a frontend test for Panthoris.
 
-First, run the development server:
+## Features
+
+**Spaces**
+- Two spaces, Personal and Team, with a switch in the header. Each space is stored separately, so tasks never mix.
+
+**Tasks**
+- Add, edit, complete and delete tasks. Each task has a title, a due date and a status (To do, Doing, Done).
+- Board view (three status columns, drag a card to change its status) and list view (status dropdown on each row). Phones open the list by default; the choice is remembered.
+- Search by title, filter by status (list view) and sort by due date, newest or title.
+- Due-date badges: overdue, due today, soon and later. Summary tiles show plan usage, doing, done and overdue.
+
+**Roles (Team space)**
+- A role selector to test each role:
+  - **Owner**: can do everything.
+  - **Member**: can add, edit and complete, but not delete.
+  - **Guest**: can only view.
+- Personal is always Owner. The fake API checks the same rules, so they hold even if the UI is bypassed.
+
+**Free plan limit**
+- At most 5 tasks per space. Trying to add a 6th opens an Upgrade message.
+
+**Fake API**
+- Every request waits about 1 second and fails 20% of the time.
+- Loading skeletons, an error state with a Retry button, and an empty state (with "Add sample tasks" for quick testing).
+- Status changes are optimistic: the card moves at once and moves back with a "Retry" toast if the request fails. Add, edit and delete wait for the API and show errors inside their dialog with "Try again".
+
+**Saved**
+- Tasks and preferences (space, role, view, sort, theme) are kept in `localStorage`, so they stay after a refresh. "Reset demo data" in the footer clears them.
+
+**Design**
+- Its own cool slate and indigo look, light and dark mode (follows the system until you pick one), and a layout that works on desktop and mobile.
+
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Turbopack), React 19, TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI, [lucide](https://lucide.dev) icons
+- [dnd-kit](https://dndkit.com) for drag and drop, [Motion](https://motion.dev) for small animations, [sonner](https://sonner.emilkowal.ski) for toasts, date-fns and react-day-picker for dates
+- pnpm
+
+## Getting started
+
+Requires Node.js 20.9 or newer and pnpm (`corepack enable`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts: `pnpm build` (production build), `pnpm start` (serve the build), `pnpm lint`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project structure
 
-## Learn More
+```
+app/
+  layout.tsx           Fonts, theme script, toaster
+  page.tsx             Renders the planner
+  globals.css          Theme tokens (light and dark)
+components/
+  planner/             The app: header, summary, toolbar, board, list, dialogs, states
+  ui/                  shadcn/ui components
+  logo.tsx, theme-toggle.tsx, theme-watcher.tsx, container.tsx
+hooks/
+  use-client-values.ts Today's date and phone-size checks
+lib/
+  fake-api.ts          The fake backend (delay, 20% failures, roles, limit, localStorage)
+  task-store.ts        Client cache per space, optimistic updates
+  permissions.ts       What each role can do
+  preferences.ts       Saved UI preferences
+  tasks.ts             Filtering, sorting, summary, sample tasks
+  dates.ts             Date keys and due-date labels
+  types.ts             Types and constants
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The app is fully static and deploys to [Vercel](https://vercel.com) with the default Next.js settings: import the GitHub repository and click Deploy. No environment variables are needed.
