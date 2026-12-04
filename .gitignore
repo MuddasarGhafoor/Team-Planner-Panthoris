@@ -43,3 +43,6 @@ next-env.d.ts
 # AI agent instruction files (local only)
 AGENTS.md
 CLAUDE.md
+
+# Deliverables for the test email (code PDF), kept out of the repo
+/deliverables/
